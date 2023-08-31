@@ -1,16 +1,15 @@
-CC=g++
-CFLAGS+=-Wall -std=c++11
+CFLAGS+=-Wall -std=c++11 -fPIE
 INCLUDES=-I../
 HEADERS=$(wildcard *.h)
-LDFLAGS=-lhiredis
+LDFLAGS=-L/usr/local/lib -lhiredis -pie
 
 all: hiredis sample
 
 sample:	sample.cc ../db/redis_db.o $(HEADERS)
-	$(MAKE) -C ./hiredis
-	sudo $(MAKE) install -C ./hiredis
-	$(MAKE) -C ../db
-	$(CC) $(CFLAGS) $(INCLUDES) $< ../db/redis_db.o $(LDFLAGS) -o $@
+	# $(MAKE) -C ./hiredis
+	# $(MAKE) install -C ./hiredis
+	$(MAKE) -C ../db 
+	$(CXX) $(CFLAGS) $(INCLUDES) $< ../db/redis_db.o $(LDFLAGS) -o $@
 
 clean:
 	$(RM) sample

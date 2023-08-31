@@ -9,10 +9,10 @@
 #ifndef YCSB_C_UTILS_H_
 #define YCSB_C_UTILS_H_
 
-#include <cstdint>
-#include <random>
 #include <algorithm>
+#include <cstdint>
 #include <exception>
+#include <random>
 
 namespace utils {
 

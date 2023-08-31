@@ -998,11 +998,20 @@ static void *__redisBlockForReply(redisContext *c) {
     }
     return NULL;
 }
-
+// int64_t getcycles(void) {
+// 	  uint32_t lo, hi;
+// 	  	__asm__ __volatile__("rdtsc" : "=a"(lo), "=d"(hi));
+// 			return (((uint64_t)hi) << 32) | lo;
+// }
 void *redisvCommand(redisContext *c, const char *format, va_list ap) {
+    // uint64_t start = getcycles();
     if (redisvAppendCommand(c,format,ap) != REDIS_OK)
         return NULL;
-    return __redisBlockForReply(c);
+    // printf("redis command time=%llu\n", getcycles() - start);
+    // start = getcycles();
+    void *r = __redisBlockForReply(c);
+    // printf("redis block for reply=%llu\n", getcycles() - start);
+    return r;
 }
 
 void *redisCommand(redisContext *c, const char *format, ...) {

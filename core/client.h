@@ -10,6 +10,7 @@
 #define YCSB_C_CLIENT_H_
 
 #include <string>
+#include <unistd.h>
 #include "db.h"
 #include "core_workload.h"
 #include "utils.h"
@@ -43,10 +44,23 @@ inline bool Client::DoInsert() {
   workload_.BuildValues(pairs);
   return (db_.Insert(workload_.NextTable(), key, pairs) == DB::kOK);
 }
-
+#ifdef GETCYCLES
+std::vector<uint64_t> time(5, 0);
+std::vector<uint64_t> count(5, 0);
+uint64_t getcycles(void) {
+  uint32_t lo, hi;
+	__asm__ __volatile__("rdtsc" : "=a"(lo), "=d"(hi));
+	return (((uint64_t)hi) << 32) | lo;
+}
+#endif
 inline bool Client::DoTransaction() {
   int status = -1;
-  switch (workload_.NextOperation()) {
+  ycsbc::Operation op = workload_.NextOperation();
+  // usleep(500);
+#ifdef GETCYCLES
+  uint64_t start = getcycles();
+#endif  
+  switch (op) {
     case READ:
       status = TransactionRead();
       break;
@@ -65,6 +79,13 @@ inline bool Client::DoTransaction() {
     default:
       throw utils::Exception("Operation request is not recognized!");
   }
+#ifdef GETCYCLES
+  time[op] += (getcycles() - start);
+  count[op] += 1;
+  if (count[op] % 10000 == 0)
+    printf("op%d avg=%llu, cnt=%llu\n", op, time[op] / count[op], count[op]);
+#endif  
+  // usleep(500);
   assert(status >= 0);
   return (status == DB::kOK);
 }

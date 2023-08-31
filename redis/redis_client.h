@@ -32,6 +32,7 @@ class RedisClient {
 inline RedisClient::RedisClient(const char *host, int port, int slaves) :
     slaves_(slaves) {
   context_ = redisConnect(host, port);
+  // printf("%s: redis client connect return\n", __func__);
   if (!context_ || context_->err) {
     if (context_) {
       std::cerr << "Connect error: " << context_->errstr << std::endl;
